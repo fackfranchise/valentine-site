@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navraj Love Story</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Poppins',sans-serif;
+  height:100vh;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ffe6f0,#ffd1dc,#ffc0cb);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  transition:background 1s ease;
+}
+
+.container{position:relative;z-index:2;}
+
+h1{
+  font-family:'Dancing Script',cursive;
+  font-size:3.2rem;
+  color:#d6336c;
+  margin-bottom:50px;
+}
+
+.buttons{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:100px;
+}
+
+button{
+  padding:16px 45px;
+  font-size:1.2rem;
+  border:none;
+  border-radius:50px;
+  cursor:pointer;
+  transition:transform .3s ease,box-shadow .3s ease;
+  touch-action:manipulation;
+}
+
+#yesBtn{
+  background:linear-gradient(to right,#ff4d6d,#ff1a4d);
+  color:white;
+  box-shadow:0 0 20px rgba(255,0,80,0.4);
+}
+
+#noBtn{
+  background:#888;
+  color:white;
+  position:relative;
+}
+
+#yesBtn:hover{
+  box-shadow:0 0 35px rgba(255,0,80,0.9);
+}
+
+.success{
+  display:none;
+  flex-direction:column;
+  animation:fadeIn 1.2s ease forwards;
+}
+
+.success h1{
+  font-size:4rem;
+  margin-bottom:20px;
+}
+
+.success h2{
+  font-size:2rem;
+  color:#c2185b;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:scale(.8);}
+  to{opacity:1;transform:scale(1);}
+}
+
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:20px;
+  animation:float 6s linear infinite;
+}
+
+@keyframes float{
+  to{transform:translateY(-110vh);opacity:0;}
+}
+
+.firework{
+  position:fixed;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+  <h1>Will you be my Valentine? 💖</h1>
+  <div class="buttons">
+    <button id="yesBtn">❤️ Yes</button>
+    <button id="noBtn">💔 No</button>
+  </div>
+</div>
+
+<div class="success" id="success">
+  <h1>Mudduuu loves Pintu 💖</h1>
+  <h2>Navraj Love Story</h2>
+</div>
+
+<!-- Romantic Instrumental Music -->
+<audio id="bgMusic" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const yesBtn=document.getElementById("yesBtn");
+const noBtn=document.getElementById("noBtn");
+const main=document.getElementById("main");
+const success=document.getElementById("success");
+const music=document.getElementById("bgMusic");
+
+let dodgeCount=0;
+let musicStarted=false;
+
+/* Start music safely on first interaction */
+function startMusic(){
+  if(!musicStarted){
+    music.volume=0.5;
+    music.play().catch(()=>{});
+    musicStarted=true;
+  }
+}
+document.body.addEventListener("click",startMusic);
+document.body.addEventListener("touchstart",startMusic);
+
+/* Move No button inside viewport */
+function moveNoButton(){
+  dodgeCount++;
+
+  const btnW=noBtn.offsetWidth;
+  const btnH=noBtn.offsetHeight;
+  const padding=20;
+
+  const maxX=window.innerWidth-btnW-padding;
+  const maxY=window.innerHeight-btnH-padding;
+
+  const randomX=Math.random()*maxX;
+  const randomY=Math.random()*maxY;
+
+  noBtn.style.position="fixed";
+  noBtn.style.left=randomX+"px";
+  noBtn.style.top=randomY+"px";
+
+  yesBtn.style.transform=`scale(${1+dodgeCount*0.15})`;
+  yesBtn.innerText="Come on mudduuu you can do it ❤️";
+}
+
+noBtn.addEventListener("mouseenter",moveNoButton);
+noBtn.addEventListener("touchstart",function(e){
+  e.preventDefault();
+  moveNoButton();
+});
+
+/* Yes clicked */
+yesBtn.addEventListener("click",function(){
+  main.style.display="none";
+  document.body.style.background="linear-gradient(135deg,#ffccd5,#ff99ac)";
+  success.style.display="flex";
+  createHearts();
+  launchFireworks();
+});
+
+/* Floating hearts */
+function createHearts(){
+  setInterval(()=>{
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerText="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(Math.random()*25+15)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+  },250);
+}
+
+/* Fireworks */
+function launchFireworks(){
+  for(let i=0;i<100;i++){
+    const particle=document.createElement("div");
+    particle.className="firework";
+    particle.style.background=`hsl(${Math.random()*360},100%,50%)`;
+    particle.style.left=window.innerWidth/2+"px";
+    particle.style.top=window.innerHeight/2+"px";
+    document.body.appendChild(particle);
+
+    const angle=Math.random()*2*Math.PI;
+    const distance=Math.random()*300;
+    const x=Math.cos(angle)*distance;
+    const y=Math.sin(angle)*distance;
+
+    particle.animate([
+      {transform:"translate(0,0)",opacity:1},
+      {transform:`translate(${x}px,${y}px)`,opacity:0}
+    ],{
+      duration:1200,
+      easing:"ease-out"
+    });
+
+    setTimeout(()=>particle.remove(),1200);
+  }
+}
+</script>
+
+</body>
+</html>
